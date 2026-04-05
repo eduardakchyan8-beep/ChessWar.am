@@ -1,0 +1,47 @@
+name: Build Android App
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.0'
+          channel: 'stable'
+
+      - name: Build Android App Bundle (.aab)
+        working-directory: ChessWar_Android
+        run: |
+          flutter create .
+          flutter build appbundle
+          flutter build apk
+
+      - name: Upload .aab (For Play Store)
+        uses: actions/upload-artifact@v4
+        with:
+          name: play-store-aab
+          path: ChessWar_Android/build/app/outputs/bundle/release/app-release.aab
+
+      - name: Upload .apk (To test on your phone)
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-apk
+          path: ChessWar_Android/build/app/outputs/flutter-apk/app-release.apk
